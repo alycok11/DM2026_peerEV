@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>팀원 상호평가</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F1F3; --surface:#FFFFFF; --soft:#F6EEF1; --line:#DAD5D9; --rule:#1B1519;
+  --pink:#8C1D40; --on-pink:#FFFFFF; --leaf:#2F6B4F; --warn:#B4441A;
+  --ink:#1B1519; --muted:#6B6268; --focus:#2F6FDB;
+  --c1:#8C1D40; --c2:#2F6B4F; --c3:#3D5A9E; --c4:#B07A1E;
+  --head:"Black Han Sans","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){ :root{
+  color-scheme:dark; --bg:#141114; --surface:#1D191C; --soft:#2A1B21; --line:#3A3337; --rule:#EDE8EB;
+  --pink:#E0577F; --on-pink:#1A0A10; --leaf:#7CC4A0; --warn:#F09A6E; --ink:#EDE8EB; --muted:#A79DA3; --focus:#8AB4FF;
+  --c1:#E0577F; --c2:#7CC4A0; --c3:#8EA8E8; --c4:#E2B45E;
+}}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:28px max(4vw,16px) 72px}
+button,select,textarea,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{border-bottom:4px solid var(--rule);padding-bottom:18px;margin:0 0 24px}
+.hero h1{font-family:var(--head);font-weight:400;font-size:clamp(2.4rem,6.5vw,4.2rem);line-height:1.02;margin:0}
+.hero p{margin:12px 0 0;color:var(--muted);max-width:68ch}
+.hero p strong{color:var(--ink);font-weight:600}
+.lock{display:inline-block;margin-top:10px;font-size:.86rem;font-weight:600;color:var(--leaf);border:1px solid currentColor;border-radius:3px;padding:2px 9px}
+.banner{border-left:4px solid var(--warn);background:var(--soft);padding:12px 14px;margin-bottom:18px}
+
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--pink);border-radius:4px;padding:20px}
+.panel h2{font-family:var(--head);font-weight:400;font-size:1.45rem;margin:0 0 6px;line-height:1.2}
+label.f{display:block;font-weight:600;font-size:.88rem;color:var(--muted);margin:14px 0 6px}
+select,input[type=text]{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{padding:10px;min-height:44px;border:0;background:var(--bg);cursor:pointer;font-weight:600}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.hint{margin:16px 0 0;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.empty{padding:32px 12px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:4px}
+
+.pot{margin:14px 0 22px}
+.pot-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:8px}
+.pot-big{font-family:var(--head);font-size:clamp(2rem,5vw,2.8rem);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pot-big small{font-family:var(--body);font-size:1rem;color:var(--muted);margin-left:4px}
+.pot-state{font-weight:600;white-space:nowrap}
+.pot-state.ok{color:var(--leaf)} .pot-state.over{color:var(--warn)} .pot-state.left{color:var(--muted)}
+.bar{display:flex;height:46px;border:2px solid var(--rule);border-radius:4px;overflow:hidden;background:repeating-linear-gradient(135deg,var(--bg) 0 8px,var(--surface) 8px 16px)}
+.bar div{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;transition:width .25s}
+.bar div+div{border-left:2px solid var(--surface)}
+.bar.over{border-color:var(--warn)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mini{border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:.88rem;font-weight:600}
+.mini:hover{border-color:var(--ink)}
+
+.mem{border:1px solid var(--line);border-left:6px solid var(--mc);border-radius:4px;padding:14px 16px;margin-bottom:14px;background:var(--bg)}
+.mem-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:6px}
+.mem-h b{font-family:var(--head);font-weight:400;font-size:1.5rem;line-height:1.1}
+.me-tag{font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:3px;background:var(--ink);color:var(--bg)}
+.amt{margin-left:auto;display:flex;align-items:center;gap:6px}
+.amt input{width:7.5em;min-height:44px;text-align:right;font-variant-numeric:tabular-nums;font-size:1.15rem;font-weight:600;padding:8px 10px;border:2px solid var(--line);border-radius:4px;background:var(--surface)}
+.amt input:focus{border-color:var(--ink)}
+.amt span{white-space:nowrap;color:var(--muted);font-size:.9rem}
+.amt .pct{min-width:3.4em;text-align:right}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.fields{grid-template-columns:minmax(0,1fr)}.amt{margin-left:0;width:100%}}
+.fields label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:4px}
+textarea{width:100%;min-height:86px;padding:9px 11px;border:1px solid var(--line);border-radius:4px;background:var(--surface);resize:vertical;font-size:16px}
+.submit{margin-top:8px;width:100%;padding:15px;border:0;border-radius:4px;background:var(--ink);color:var(--bg);font-weight:600;font-size:1.05rem;cursor:pointer;min-height:52px}
+.submit:not(:disabled):hover{background:var(--pink);color:var(--on-pink)}
+.submit:disabled{opacity:.35;cursor:not-allowed}
+.note{margin-top:10px;font-size:.88rem;color:var(--muted)}
+.note.bad{color:var(--warn)}
+.done{border:2px solid var(--leaf);color:var(--leaf);border-radius:4px;padding:10px 14px;margin-bottom:16px;font-weight:600}
+.sr{position:absolute;left:-9999px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:4px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <h1>팀원 상호평가</h1>
+  <p>팀 프로젝트 기획서가 공모전에서 <strong>상금 1,000만원</strong>을 받았다고 가정하고, <strong>본인을 포함한</strong> 팀원의 기여도에 따라 상금을 나눠 주세요. 각자에게 그 금액을 배정한 이유와 이번 과제에서의 강점·개선점을 적고, 본인에 대해서는 스스로의 강점과 개선점을 적습니다.</p>
+  <span class="lock">2인 이상 그룹만 · 평가 내용은 교수님만 볼 수 있고 다른 팀원에게 공개되지 않습니다</span>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main class="layout">
+  <section class="panel" aria-labelledby="meTitle">
+    <h2 id="meTitle">평가자 정보</h2>
+    <label class="f">분반</label>
+    <div class="seg" id="classSeg">
+      <button type="button" data-c="01" aria-pressed="false">01분반</button>
+      <button type="button" data-c="02" aria-pressed="false">02분반</button>
+    </div>
+    <label class="f" for="myGroup">우리 그룹</label>
+    <select id="myGroup" disabled><option value="">분반을 먼저 선택하세요</option></select>
+    <label class="f" for="myName">이름</label>
+    <select id="myName" disabled><option value="">그룹을 먼저 선택하세요</option></select>
+    <p class="hint">1인 그룹은 목록에 나오지 않습니다(제출 대상 아님). 다시 제출하면 가장 마지막 제출만 반영됩니다. 반드시 <strong>본인 이름</strong>으로 제출하세요.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="evTitle">
+    <h2 id="evTitle">상금 배분표</h2>
+    <div id="formEmpty" class="empty">평가자 정보를 먼저 입력하세요.</div>
+    <div id="formBody" hidden>
+      <div id="doneMsg" class="done" hidden></div>
+      <label class="f" for="title" style="margin-top:4px">프로젝트 제목</label>
+      <input type="text" id="title" maxlength="100" placeholder="팀 기획서 제목을 적어 주세요">
+
+      <div class="pot" aria-live="polite">
+        <div class="pot-top">
+          <span class="pot-big" id="potSum">0<small>/ 1,000만원</small></span>
+          <span class="pot-state left" id="potState">1,000만원 남음</span>
+        </div>
+        <div class="bar" id="bar" aria-hidden="true"></div>
+        <div class="presets">
+          <button type="button" class="mini" id="evenBtn">똑같이 나누기</button>
+          <button type="button" class="mini" id="restBtn">남은 금액을 비어 있는 칸에</button>
+          <button type="button" class="mini" id="clearBtn">금액 지우기</button>
+        </div>
+      </div>
+
+      <div id="members"></div>
+      <button class="submit" id="submit" disabled>상호평가 제출</button>
+      <p class="note" id="submitNote"></p>
+    </div>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* ===== 설정: Apps Script 웹 앱 URL을 여기에 붙여 넣으세요 ===== */
+const SCRIPT_URL = "여기에_웹앱_URL_붙여넣기";
+/* =============================================================== */
+
+const ALL = {
+  "01": {G1:["위진선"],G2:["최현아"],G3:["박예닮"],G4:["김주효"],G5:["박희연"],G6:["변유빈"],G7:["오현지"],G8:["안송연"],G9:["배혜림"],G10:["송다흰","박설아","송민경"],G11:["정현선","김도연","최예린"],G12:["송지현","진주","이유림"],G13:["박주연","김경민","최시연"],G14:["이지윤","박성현","이아현"],G15:["방지원"]},
+  "02": {G1:["한서현"],G2:["이지현"],G3:["박지호"],G4:["황지혜","문시원"],G5:["박지현"],G6:["한다영","위수정"],G7:["이희정","최신비","어윤진"],G8:["손서현","김가혜","권윤진"],G9:["권태희","김동희","허지윤"],G10:["김윤서","천하영","신보경"],G11:["이주희"],G12:["정예빈"],G13:["이미림"]}
+};
+const TEAMS = {};
+for(const c in ALL){ TEAMS[c]={}; for(const g in ALL[c]) if(ALL[c][g].length>=2) TEAMS[c][g]=ALL[c][g]; }
+const POT = 1000;
+const COLORS = ["var(--c1)","var(--c2)","var(--c3)","var(--c4)"];
+const $ = s => document.querySelector(s);
+const state = { cls:"", group:"", name:"", rows:{} };
+let writing=false;
+const configured = /^https:\/\/script\.google\.com\//.test(SCRIPT_URL);
+if(!configured) banner("아직 제출 주소가 설정되지 않았습니다. (교수님: index.html의 SCRIPT_URL에 Apps Script 웹 앱 URL을 넣어 주세요.)");
+
+function toast(m){ const t=$("#toast"); t.textContent=m; t.style.opacity=1; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.opacity=0,3000); }
+function banner(m){ const b=$("#banner"); if(!m){b.hidden=true;return;} b.textContent=m; b.hidden=false; }
+const fmt = n => Number(n||0).toLocaleString("ko-KR");
+function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function ls(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)||"null"); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
+const draftKey = () => "peerDraft-"+state.cls+"-"+state.group+"-"+state.name;
+const sentKey = () => "peerSent-"+state.cls+"-"+state.group+"-"+state.name;
+function saveDraft(){ ls(draftKey(),{title:$("#title").value,rows:state.rows}); }
+
+function members(){ return TEAMS[state.cls]?.[state.group] || []; }
+function ordered(){ const m=members(); return [state.name, ...m.filter(x=>x!==state.name)]; }
+
+function setClass(c){
+  state.cls=c; state.group=""; state.name="";
+  document.querySelectorAll("#classSeg button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.c===c));
+  const sel=$("#myGroup"); sel.innerHTML=""; sel.disabled=false; sel.append(new Option("그룹 선택",""));
+  Object.keys(TEAMS[c]).forEach(g=>sel.append(new Option(g+"  ("+TEAMS[c][g].join(", ")+")",g)));
+  const nm=$("#myName"); nm.innerHTML=""; nm.append(new Option("그룹을 먼저 선택하세요","")); nm.disabled=true;
+  renderForm();
+}
+function setGroup(g){
+  state.group=g; state.name="";
+  const nm=$("#myName"); nm.innerHTML="";
+  if(!g){ nm.append(new Option("그룹을 먼저 선택하세요","")); nm.disabled=true; renderForm(); return; }
+  nm.append(new Option("이름 선택","")); TEAMS[state.cls][g].forEach(n=>nm.append(new Option(n,n))); nm.disabled=false;
+  renderForm();
+}
+function setName(n){ state.name=n; ls("peerMe",{cls:state.cls,group:state.group,name:state.name}); fillState(); renderForm(); }
+
+function fillState(){
+  state.rows={};
+  const src = ls(draftKey()) || ls(sentKey());
+  members().forEach(m=>{
+    const r = src && src.rows && src.rows[m];
+    state.rows[m] = { amount: r && r.amount!==undefined ? r.amount : "", reason:r?.reason||"", strength:r?.strength||"", weakness:r?.weakness||"" };
+  });
+  $("#title").value = src?.title || "";
+}
+function total(){ return Object.values(state.rows).reduce((a,r)=>a+(Number(r.amount)||0),0); }
+
+function renderForm(){
+  const ready = state.cls && state.group && state.name;
+  $("#formEmpty").hidden=!!ready; $("#formBody").hidden=!ready;
+  if(!ready) return;
+  const sent=ls(sentKey());
+  const dm=$("#doneMsg"); dm.hidden=!sent; if(sent) dm.textContent="이 기기에서 제출 완료 ("+new Date(sent.at).toLocaleString("ko-KR")+"). 고쳐서 다시 제출하면 마지막 제출이 반영됩니다.";
+  const box=$("#members"); box.innerHTML="";
+  ordered().forEach((m,i)=>{
+    const self=m===state.name;
+    const d=document.createElement("div"); d.className="mem"; d.style.setProperty("--mc",COLORS[i%COLORS.length]);
+    d.innerHTML =
+      '<div class="mem-h"><b>'+esc(m)+'</b>'+(self?'<span class="me-tag">본인</span>':'')+
+      '<label class="amt"><span class="sr">'+esc(m)+' 상금</span><input type="number" inputmode="numeric" min="0" max="1000" step="1" data-m="'+esc(m)+'" data-k="amount" placeholder="0"><span>만원</span><span class="pct"></span></label></div>'+
+      '<div class="fields">'+
+      '<div><label>배정 이유</label><textarea maxlength="400" data-m="'+esc(m)+'" data-k="reason" placeholder="'+(self?'본인에게 이 금액을 배정한 이유':'이 금액을 배정한 이유')+'"></textarea></div>'+
+      '<div><label>'+(self?'본인의 강점':'장점')+'</label><textarea maxlength="400" data-m="'+esc(m)+'" data-k="strength" placeholder="'+(self?'이번 과제에서 내가 잘한 점':'이번 과제에서 잘한 점')+'"></textarea></div>'+
+      '<div><label>'+(self?'본인의 개선점':'개선점')+'</label><textarea maxlength="400" data-m="'+esc(m)+'" data-k="weakness" placeholder="다음에 더 나아질 수 있는 점"></textarea></div>'+
+      '</div>';
+    box.append(d);
+    d.querySelectorAll("[data-k]").forEach(el=>{ el.value=state.rows[m][el.dataset.k]; });
+  });
+  updatePot();
+}
+
+function updatePot(){
+  const sum=total(); const left=POT-sum;
+  $("#potSum").innerHTML=fmt(sum)+"<small>/ 1,000만원</small>";
+  const st=$("#potState");
+  st.className="pot-state "+(left===0?"ok":left<0?"over":"left");
+  st.textContent = left===0 ? "배분 완료" : left<0 ? fmt(-left)+"만원 초과" : fmt(left)+"만원 남음";
+  const bar=$("#bar"); bar.classList.toggle("over",left<0); bar.innerHTML="";
+  const scale=Math.max(sum,POT);
+  ordered().forEach((m,i)=>{
+    const a=Number(state.rows[m].amount)||0; if(!a) return;
+    const seg=document.createElement("div"); seg.style.width=(a/scale*100)+"%"; seg.style.background=COLORS[i%COLORS.length];
+    seg.textContent=m; seg.title=m+" "+fmt(a)+"만원"; bar.append(seg);
+  });
+  document.querySelectorAll(".mem").forEach(card=>{
+    const a=Number(card.querySelector('[data-k="amount"]').value)||0;
+    card.querySelector(".pct").textContent = Math.round(a/POT*100)+"%";
+  });
+  updateSubmit();
+}
+
+function problems(){
+  const out=[];
+  if(!$("#title").value.trim()) out.push("프로젝트 제목");
+  for(const m of members()){
+    const r=state.rows[m];
+    if(r.amount===""||isNaN(Number(r.amount))) out.push(m+" 상금");
+    else if(!Number.isInteger(Number(r.amount))||Number(r.amount)<0) out.push(m+" 상금(0 이상 정수)");
+    if(!r.reason.trim()) out.push(m+" 배정 이유");
+    if(!r.strength.trim()) out.push(m+(m===state.name?" 강점":" 장점"));
+    if(!r.weakness.trim()) out.push(m+" 개선점");
+  }
+  const sum=total();
+  if(sum!==POT) out.unshift("합계가 1,000만원이 되도록 ("+(sum>POT?fmt(sum-POT)+"만원 초과":fmt(POT-sum)+"만원 남음")+")");
+  return out;
+}
+function updateSubmit(){
+  const p=problems(); const btn=$("#submit");
+  btn.disabled = p.length>0 || writing || !configured;
+  btn.textContent = writing ? "제출 중…" : ls(sentKey()) ? "다시 제출" : "상호평가 제출";
+  const n=$("#submitNote");
+  if(p.length){ n.className="note bad"; n.textContent="남은 항목: "+p.slice(0,4).join(", ")+(p.length>4?" 외 "+(p.length-4)+"개":""); }
+  else { n.className="note"; n.textContent="모든 항목이 채워졌습니다. 제출 후에도 고쳐서 다시 낼 수 있습니다."; }
+}
+
+$("#members").addEventListener("input",e=>{
+  const el=e.target; if(!el.dataset.k) return;
+  state.rows[el.dataset.m][el.dataset.k] = el.dataset.k==="amount" ? (el.value===""?"":Number(el.value)) : el.value;
+  saveDraft(); el.dataset.k==="amount" ? updatePot() : updateSubmit();
+});
+$("#title").oninput=()=>{ saveDraft(); updateSubmit(); };
+function setAmounts(fn){ const ms=ordered(); ms.forEach((m,i)=>state.rows[m].amount=fn(m,i,ms)); saveDraft(); document.querySelectorAll('[data-k="amount"]').forEach(el=>el.value=state.rows[el.dataset.m].amount); updatePot(); }
+$("#evenBtn").onclick=()=>setAmounts((m,i,ms)=>{ const base=Math.floor(POT/ms.length); return base+(i<POT-base*ms.length?1:0); });
+$("#clearBtn").onclick=()=>setAmounts(()=> "");
+$("#restBtn").onclick=()=>{
+  const ms=ordered(); const empty=ms.filter(m=>state.rows[m].amount===""||Number(state.rows[m].amount)===0);
+  const left=POT-total(); if(!empty.length||left<=0){ toast(left<=0?"남은 금액이 없습니다.":"비어 있는 칸이 없습니다."); return; }
+  const base=Math.floor(left/empty.length);
+  setAmounts(m=>{ const k=empty.indexOf(m); return k<0?state.rows[m].amount:base+(k<left-base*empty.length?1:0); });
+};
+
+async function submit(){
+  if(problems().length||!configured) return;
+  writing=true; updateSubmit();
+  const rows={}; members().forEach(m=>{ const r=state.rows[m]; rows[m]={amount:Number(r.amount),reason:r.reason.trim(),strength:r.strength.trim(),weakness:r.weakness.trim()}; });
+  const body={ cls:state.cls, group:state.group, name:state.name, title:$("#title").value.trim(), rows };
+  try{
+    /* text/plain 으로 보내야 Apps Script가 CORS 사전요청 없이 받습니다 */
+    const res=await fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify(body)});
+    const out=await res.json();
+    if(!out.ok) throw new Error(out.error||"실패");
+    ls(sentKey(),{...body,at:new Date().toISOString()}); ls(draftKey(),null);
+    toast("상호평가가 제출되었습니다. 감사합니다!"); renderForm();
+  }catch(e){
+    toast("제출하지 못했습니다: "+(e.message||"인터넷 연결을 확인한 뒤 다시 제출하세요."));
+  }finally{ writing=false; updateSubmit(); }
+}
+$("#submit").onclick=submit;
+
+document.querySelectorAll("#classSeg button").forEach(b=>b.onclick=()=>setClass(b.dataset.c));
+$("#myGroup").onchange=e=>setGroup(e.target.value);
+$("#myName").onchange=e=>setName(e.target.value);
+
+const me=ls("peerMe");
+if(me&&TEAMS[me.cls]){ setClass(me.cls); if(TEAMS[me.cls][me.group]){ $("#myGroup").value=me.group; setGroup(me.group); if(TEAMS[me.cls][me.group].includes(me.name)){ $("#myName").value=me.name; setName(me.name); } } }
+updateSubmit();
+}
+</script>
+</body>
+</html>
