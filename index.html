@@ -118,9 +118,6 @@ textarea{width:100%;min-height:86px;padding:9px 11px;border:1px solid var(--line
     <div id="formEmpty" class="empty">평가자 정보를 먼저 입력하세요.</div>
     <div id="formBody" hidden>
       <div id="doneMsg" class="done" hidden></div>
-      <label class="f" for="title" style="margin-top:4px">프로젝트 제목</label>
-      <input type="text" id="title" maxlength="100" placeholder="팀 기획서 제목을 적어 주세요">
-
       <div class="pot" aria-live="polite">
         <div class="pot-top">
           <span class="pot-big" id="potSum">0<small>/ 1,000만원</small></span>
@@ -170,7 +167,7 @@ function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&
 function ls(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)||"null"); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
 const draftKey = () => "peerDraft-"+state.cls+"-"+state.group+"-"+state.name;
 const sentKey = () => "peerSent-"+state.cls+"-"+state.group+"-"+state.name;
-function saveDraft(){ ls(draftKey(),{title:$("#title").value,rows:state.rows}); }
+function saveDraft(){ ls(draftKey(),{rows:state.rows}); }
 
 function members(){ return TEAMS[state.cls]?.[state.group] || []; }
 function ordered(){ const m=members(); return [state.name, ...m.filter(x=>x!==state.name)]; }
@@ -199,7 +196,6 @@ function fillState(){
     const r = src && src.rows && src.rows[m];
     state.rows[m] = { amount: r && r.amount!==undefined ? r.amount : "", reason:r?.reason||"", strength:r?.strength||"", weakness:r?.weakness||"" };
   });
-  $("#title").value = src?.title || "";
 }
 function total(){ return Object.values(state.rows).reduce((a,r)=>a+(Number(r.amount)||0),0); }
 
@@ -249,7 +245,6 @@ function updatePot(){
 
 function problems(){
   const out=[];
-  if(!$("#title").value.trim()) out.push("프로젝트 제목");
   for(const m of members()){
     const r=state.rows[m];
     if(r.amount===""||isNaN(Number(r.amount))) out.push(m+" 상금");
@@ -276,7 +271,6 @@ $("#members").addEventListener("input",e=>{
   state.rows[el.dataset.m][el.dataset.k] = el.dataset.k==="amount" ? (el.value===""?"":Number(el.value)) : el.value;
   saveDraft(); el.dataset.k==="amount" ? updatePot() : updateSubmit();
 });
-$("#title").oninput=()=>{ saveDraft(); updateSubmit(); };
 function setAmounts(fn){ const ms=ordered(); ms.forEach((m,i)=>state.rows[m].amount=fn(m,i,ms)); saveDraft(); document.querySelectorAll('[data-k="amount"]').forEach(el=>el.value=state.rows[el.dataset.m].amount); updatePot(); }
 $("#evenBtn").onclick=()=>setAmounts((m,i,ms)=>{ const base=Math.floor(POT/ms.length); return base+(i<POT-base*ms.length?1:0); });
 $("#clearBtn").onclick=()=>setAmounts(()=> "");
@@ -291,7 +285,7 @@ async function submit(){
   if(problems().length||!configured) return;
   writing=true; updateSubmit();
   const rows={}; members().forEach(m=>{ const r=state.rows[m]; rows[m]={amount:Number(r.amount),reason:r.reason.trim(),strength:r.strength.trim(),weakness:r.weakness.trim()}; });
-  const body={ cls:state.cls, group:state.group, name:state.name, title:$("#title").value.trim(), rows };
+  const body={ cls:state.cls, group:state.group, name:state.name, rows };
   try{
     /* text/plain 으로 보내야 Apps Script가 CORS 사전요청 없이 받습니다 */
     const res=await fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify(body)});
@@ -300,7 +294,8 @@ async function submit(){
     ls(sentKey(),{...body,at:new Date().toISOString()}); ls(draftKey(),null);
     toast("상호평가가 제출되었습니다. 감사합니다!"); renderForm();
   }catch(e){
-    toast("제출하지 못했습니다: "+(e.message||"인터넷 연결을 확인한 뒤 다시 제출하세요."));
+    const net = e instanceof TypeError || e instanceof SyntaxError;
+    toast(net ? "제출 서버에 연결하지 못했습니다. 교수님께 알려 주세요. (웹 앱 액세스 권한 확인 필요)" : "제출하지 못했습니다: "+(e.message||"다시 시도해 주세요."));
   }finally{ writing=false; updateSubmit(); }
 }
 $("#submit").onclick=submit;
